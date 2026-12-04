@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1f3a5f">
+  <meta name="description" content="To-Do List App: gestiona tus tareas de trabajo, casa y negocios.">
+  <title>To-Do List App</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="back-btn" id="backBtn" aria-label="Regresar" hidden>&larr;</button>
+    <h1 id="viewTitle">Inicio</h1>
+  </header>
+
+  <main id="app" tabindex="-1">
+    <!-- ========== PANTALLA 1: INICIO ========== -->
+    <section class="view" data-view="home">
+      <p class="greeting" id="greeting">Hola 👋</p>
+
+      <div class="summary">
+        <a class="stat stat-pending" href="#/lista?estado=pendientes" data-testid="stat-pending">
+          <span class="stat-num" id="countPending">0</span>
+          <span class="stat-label">Pendientes</span>
+        </a>
+        <a class="stat stat-done" href="#/lista?estado=completadas" data-testid="stat-done">
+          <span class="stat-num" id="countDone">0</span>
+          <span class="stat-label">Completadas</span>
+        </a>
+      </div>
+
+      <div class="card">
+        <div class="progress-head">
+          <span>Progreso general</span>
+          <strong id="progressPct">0%</strong>
+        </div>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <h2 class="section-title">Pendientes por tipo</h2>
+      <div class="type-grid" id="typeGrid"></div>
+
+      <h2 class="section-title">Próximas pendientes</h2>
+      <ul class="task-list compact" id="recentList"></ul>
+
+      <a class="btn btn-primary btn-block" href="#/agregar">+ Agregar tarea</a>
+    </section>
+
+    <!-- ========== PANTALLA 2: AGREGAR ========== -->
+    <section class="view" data-view="add" hidden>
+      <form id="taskForm" class="card form" novalidate>
+        <label for="fTitle">Nombre de la tarea <span class="req">*</span></label>
+        <input id="fTitle" name="title" type="text" maxlength="80" placeholder="Ej. Preparar informe mensual" required>
+        <small class="error" id="errTitle"></small>
+
+        <label for="fDesc">Descripción <span class="req">*</span></label>
+        <textarea id="fDesc" name="description" rows="4" maxlength="500" placeholder="Detalles de lo que hay que hacer" required></textarea>
+        <small class="counter"><span id="descCount">0</span>/500</small>
+        <small class="error" id="errDesc"></small>
+
+        <fieldset>
+          <legend>Tipo <span class="req">*</span></legend>
+          <div class="type-picker">
+            <label class="chip chip-trabajo"><input type="radio" name="type" value="trabajo" required> 💼 Trabajo</label>
+            <label class="chip chip-casa"><input type="radio" name="type" value="casa"> 🏠 Casa</label>
+            <label class="chip chip-negocios"><input type="radio" name="type" value="negocios"> 📈 Negocios</label>
+          </div>
+        </fieldset>
+        <small class="error" id="errType"></small>
+
+        <div class="form-actions">
+          <a class="btn btn-ghost" href="#/lista">Cancelar</a>
+          <button class="btn btn-primary" type="submit">Guardar tarea</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ========== PANTALLA 3: LISTA ========== -->
+    <section class="view" data-view="list" hidden>
+      <div class="tabs" role="tablist" id="statusTabs">
+        <button role="tab" data-estado="pendientes">Pendientes</button>
+        <button role="tab" data-estado="completadas">Completadas</button>
+        <button role="tab" data-estado="todas">Todas</button>
+      </div>
+      <div class="filters">
+        <input type="search" id="searchBox" placeholder="Buscar por nombre…" aria-label="Buscar">
+        <select id="typeFilter" aria-label="Filtrar por tipo">
+          <option value="">Todos los tipos</option>
+          <option value="trabajo">💼 Trabajo</option>
+          <option value="casa">🏠 Casa</option>
+          <option value="negocios">📈 Negocios</option>
+        </select>
+      </div>
+      <ul class="task-list" id="taskList"></ul>
+      <div class="empty" id="emptyState" hidden>
+        <p>No hay tareas aquí todavía.</p>
+        <a class="btn btn-primary" href="#/agregar">+ Agregar tarea</a>
+      </div>
+    </section>
+
+    <!-- ========== PANTALLA 4: DETALLE ========== -->
+    <section class="view" data-view="detail" hidden>
+      <article class="card detail" id="detailCard"></article>
+    </section>
+
+    <section class="view" data-view="notfound" hidden>
+      <div class="empty"><p>No se encontró la tarea.</p><a class="btn btn-primary" href="#/lista">Ver lista</a></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <a href="#/" data-nav="home"><span>🏠</span>Inicio</a>
+    <a href="#/agregar" data-nav="add" class="nav-add"><span>＋</span>Agregar</a>
+    <a href="#/lista" data-nav="list"><span>📋</span>Tareas</a>
+  </nav>
+
+  <!-- Diálogo de confirmación para eliminar -->
+  <dialog id="confirmDialog">
+    <form method="dialog">
+      <h3>¿Eliminar tarea?</h3>
+      <p id="confirmText">Esta acción no se puede deshacer.</p>
+      <div class="form-actions">
+        <button class="btn btn-ghost" value="cancel">Cancelar</button>
+        <button class="btn btn-danger" value="ok" id="confirmOk">Eliminar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
